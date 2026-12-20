@@ -249,7 +249,20 @@ No. El motivo que da Scorecard es *«project was created within the last 90 days
 
 **Respuesta:**
 
-_Pendiente: completar con tu respuesta B5._ Lo que existe ahora y se puede enlazar: el SBOM atestado en la release, `SHA256SUMS` y la procedencia firmada con Sigstore, `SECURITY.md` con canal privado y período de soporte, el borrador de aviso del simulacro, los checks obligatorios en `main`, Dependabot, Scorecard semanal y el VEX. Lo que sigue sin existir: la evaluación de riesgos documentada, la documentación técnica completa del anexo VII, la declaración UE de conformidad y el marcado CE (sección final del expediente).
+En B5 (Práctica 2) relacioné seis requisitos del anexo I con una práctica, una herramienta y la evidencia que esperaba poder enseñar. Comparado con el expediente:
+
+| Requisito (B5) | Evidencia que imaginé | ¿Existe ahora? | Evidencia real en ReportAudit |
+|---|---|---|---|
+| I.2.a Sin vulnerabilidades explotables conocidas | Informes de CI (SonarQube, pip-audit) y *gate* de release | ✓ En parte | Checks obligatorios en `main` (SonarQube Cloud, CodeQL, pip-audit, Gitleaks), informes de Grype y Trivy antes/después y VEX. **Falta el *gate* en la propia release:** `publicar-version.yml` no vuelve a ejecutar pip-audit y confía en que la etiqueta apunte a un commit que ya pasó los checks. |
+| I.2.b Configuración segura por defecto | *Hardening* + tests con pytest | ✓ | PR #22 y #33 (`yaml.safe_load`, credenciales en el entorno, `debug=False`, escucha en `127.0.0.1`) y 4 tests en CI que comprueban el rechazo de nombres de archivo maliciosos y las sales de PBKDF2. No hay tests para la consulta parametrizada ni para `safe_load`. |
+| II.1 Identificar componentes (SBOM) | SBOM CycloneDX con Syft por versión | ✓ Y más | SBOM CycloneDX generado en cada release y **atestado con Sigstore**, vinculado al paquete publicado (no lo había previsto en B5). |
+| II.2, II.7–8 Corregir sin demora mediante actualizaciones | Pipeline de parcheado y release; release/advisory | ✓ En parte | Dependabot + PR #21 (13 → 0 alertas), puerta SCA probada en el PR #26 y release `v1.0.1` firmada con la corrección de las credenciales. El aviso sigue en **borrador**: no se ha publicado. |
+| II.5 Política de divulgación coordinada | `SECURITY.md` + canal privado; política y registros | ✓ | `SECURITY.md` con plazos y período de soporte, *private vulnerability reporting* activado y el borrador GHSA-cv2r-gqcr-j692 del simulacro. |
+| I.2.j Minimizar la superficie de ataque | Revisión de endpoints y privilegios; SonarQube / ZAP; informe de revisión | ✗ En su mayor parte | Solo hay indicios parciales: SonarQube Cloud, `permissions: contents: read` en los workflows (Scorecard *Token-Permissions* 10) y el servicio limitado a `127.0.0.1`. **No se ejecutó ZAP ni existe un informe de revisión de endpoints**, y SonarQube mantiene abierta `python:S4502` (CSRF). |
+
+**Lo que no imaginé y ahora existe:** la procedencia firmada (SLSA) y `SHA256SUMS` en cada release, el VEX, el escaneo del historial con Gitleaks, la protección de `main` con checks obligatorios y la evaluación periódica con Scorecard.
+
+**Lo que sigue sin existir:** además del análisis dinámico (ZAP) y del informe de superficie de ataque, faltan la evaluación de riesgos documentada, la documentación técnica completa del anexo VII, la declaración UE de conformidad y el marcado CE.
 
 ## Backlog del laboratorio (Issues)
 
@@ -343,7 +356,8 @@ _Pendiente: completar con tu respuesta B5._ Lo que existe ahora y se puede enlaz
 **Comparación con la respuesta B5 de la Práctica 2**
 
 - ¿Qué evidencia mencionaste en B5 que ahora puedes respaldar con un archivo, un informe o un enlace del repositorio?
-  - _Pendiente: completar con tu respuesta B5 (ver pregunta 17)._
+  - Cinco de los seis requisitos de B5 tienen ahora evidencia enlazable en el expediente: informes de CI y checks obligatorios (I.2.a), PR de *hardening* y tests (I.2.b), SBOM atestado (II.1), Dependabot, PR #21 y la release `v1.0.1` (II.2, II.7–8) y `SECURITY.md` con el canal privado (II.5). Detalle en la pregunta 17.
 - ¿Qué evidencia sigue pendiente?
-  - La evaluación de riesgos, la documentación técnica del anexo VII, la declaración UE de conformidad y el marcado CE.
+  - Del propio B5: el análisis dinámico con ZAP y el informe de revisión de la superficie de ataque (I.2.j), el *gate* de seguridad dentro del workflow de release y la publicación del aviso.
+  - Fuera de B5: la evaluación de riesgos, la documentación técnica del anexo VII, la declaración UE de conformidad y el marcado CE.
 
