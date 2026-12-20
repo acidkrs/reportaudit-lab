@@ -1,0 +1,63 @@
+alopez@reportaudit-lab (WSL2 Ubuntu 22.04) — 2026-12-20 18:17 CET
+
+$ git commit -m "test: try to commit an MD5 password hash"
+SAST local (Semgrep).....................................................Failed
+- hook id: semgrep
+- exit code: 1
+
+┌──── ○○○ ────┐
+│ Semgrep CLI │
+└─────────────┘
+
+Scanning 1 file (only git-tracked) with 202 Code rules:
+
+  CODE RULES
+
+  Language      Rules   Files          Origin      Rules
+ ─────────────────────────────        ───────────────────
+  python          151       1          Community     202
+  <multilang>      36       1
+
+  SUPPLY CHAIN RULES
+
+  No rules to run.
+
+  PROGRESS
+
+┌─────────────────┐
+│ 2 Code Findings │
+└─────────────────┘
+
+    app/reporte_auditoria.py
+    ❯❱ python.lang.security.insecure-hash-algorithms-md5.insecure-hash-algorithm-md5
+          ❰❰ Blocking ❱❱
+          Detected MD5 hash algorithm which is considered insecure. MD5 is not collision resistant
+          and is therefore not suitable as a cryptographic signature. Use SHA256 or SHA3 instead.
+          Details: https://sg.run/vYrY
+
+           88┆ return hashlib.md5(password.encode()).hexdigest()
+
+    ❯❱ python.lang.security.audit.md5-used-as-password.md5-used-as-password
+          ❰❰ Blocking ❱❱
+          It looks like MD5 is used as a password hash. MD5 is not considered a secure password hash
+          because it can be cracked by an attacker in a short amount of time. Use a suitable
+          password hashing function such as scrypt. You can use `hashlib.scrypt`.
+          Details: https://sg.run/5DwD
+
+           88┆ return hashlib.md5(password.encode()).hexdigest()
+
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ Scan completed successfully.
+ • Findings: 2 (2 blocking)
+ • Rules run: 187
+ • Targets scanned: 1
+ • Parsed lines: ~100.0%
+ • No ignore information available
+Ran 187 rules on 1 file: 2 findings.
+💎 Missed out on 1141 pro rules since you aren't logged in!
+⚡ Supercharge Semgrep OSS when you create a free account at https://sg.run/rules.
+
+$ git log -1 --oneline
+ba0aa2d Merge pull request #37 from acidkrs/himlary-patch-1

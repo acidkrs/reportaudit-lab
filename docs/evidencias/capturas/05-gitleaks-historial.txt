@@ -1,0 +1,52 @@
+alopez@reportaudit-lab (WSL2 Ubuntu 22.04) — 2026-12-20 18:17 CET
+
+# Clon limpio del repositorio, sin .gitleaksignore, para ver los hallazgos reales (secretos ocultos con --redact)
+$ gitleaks git . -c .gitleaks.toml --redact -v
+
+    ○
+    │╲
+    │ ○
+    ○ ░
+    ░    gitleaks
+
+6:17PM INF Unknown SCM platform. Use --platform to include links in findings. host=
+Finding:     sonar.projectKey=REDACTED
+Secret:      REDACTED
+RuleID:      generic-api-key
+Entropy:     3.820889
+File:        sonar-project.properties
+Line:        3
+Commit:      35c7cb02a5c31e7baed34735a2190c6e9ed7706c
+Author:      Antonio López
+Email:       (correo oculto)
+Date:        2026-12-20T10:27:08Z
+Fingerprint: 35c7cb02a5c31e7baed34735a2190c6e9ed7706c:sonar-project.properties:generic-api-key:3
+
+Finding:     NOTIFICATION_API_KEY = "REDACTED"
+Secret:      REDACTED
+RuleID:      reportaudit-hardcoded-credential
+Entropy:     5.171928
+File:        app/reporte_auditoria.py
+Line:        21
+Commit:      e7bc6e4487fd9c3fc833956f2d9441b3848fa16e
+Author:      Antonio López
+Email:       (correo oculto)
+Date:        2026-12-14T17:31:29Z
+Fingerprint: e7bc6e4487fd9c3fc833956f2d9441b3848fa16e:app/reporte_auditoria.py:reportaudit-hardcoded-credential:21
+
+Finding:     SMTP_PASSWORD = "REDACTED"
+Secret:      REDACTED
+RuleID:      reportaudit-hardcoded-credential
+Entropy:     3.750000
+File:        app/reporte_auditoria.py
+Line:        22
+Commit:      e7bc6e4487fd9c3fc833956f2d9441b3848fa16e
+Author:      Antonio López
+Email:       (correo oculto)
+Date:        2026-12-14T17:31:29Z
+Fingerprint: e7bc6e4487fd9c3fc833956f2d9441b3848fa16e:app/reporte_auditoria.py:reportaudit-hardcoded-credential:22
+
+6:17PM INF 31 commits scanned.
+6:17PM INF scanned ~234755 bytes (234.76 KB) in 206ms
+6:17PM WRN leaks found: 3
+exit code: 1

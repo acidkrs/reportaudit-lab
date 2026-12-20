@@ -1,0 +1,14 @@
+alopez@reportaudit-lab (WSL2 Ubuntu 22.04) — 2026-12-20 18:17 CET
+
+$ gh pr view 26 --repo acidkrs/reportaudit-lab
+#26 test: downgrade werkzeug to check the SCA gate
+branch: test/puerta-sca
+state:  CLOSED
+merged: no
+
+$ gh pr checks 26 --repo acidkrs/reportaudit-lab
+fail   SAST - SonarQube Cloud     10s
+fail   SCA - pip-audit            16s
+pass   CodeQL                     2s
+pass   SAST - CodeQL              48s
+pass   Secretos - Gitleaks        7s

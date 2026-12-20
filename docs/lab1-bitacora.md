@@ -98,6 +98,8 @@ justificación.
 
 ## Parte L y M — Antes y después
 
+**Hook de Semgrep bloqueando un commit con MD5:** [captura](evidencias/capturas/01-semgrep-commit-bloqueado.png) · [salida](evidencias/capturas/01-semgrep-commit-bloqueado.txt)
+
 | Medida | Antes | Después |
 |---|---|---|
 | Hallazgos de Semgrep en `app/` | 3 | 0 |
@@ -273,6 +275,8 @@ _Pendiente: completar con tu respuesta B5._ Lo que existe ahora y se puede enlaz
 
 ### O. Secretos en el historial (Gitleaks)
 
+**Credenciales localizadas en el historial (`gitleaks git`, secretos ocultos con `--redact`):** [captura](evidencias/capturas/05-gitleaks-historial.png) · [salida](evidencias/capturas/05-gitleaks-historial.txt)
+
 | Escaneo | Comando | N.º de hallazgos | Commits en los que aparecen |
 |---|---|---|---|
 | Código actual con las reglas por defecto | `gitleaks dir app` | 1 | n/a (código actual): `NOTIFICATION_API_KEY`, línea 21, regla `generic-api-key`. `SMTP_PASSWORD` no se detecta |
@@ -288,6 +292,8 @@ _Pendiente: completar con tu respuesta B5._ Lo que existe ahora y se puede enlaz
   - *Respuesta:* solo la rotación invalida la credencial. Pasarla a variables de entorno (PR #33) o añadirla a `.gitleaksignore` no basta por sí solo, porque el valor antiguo sigue en el historial y en la release `v1.0.0`.
 
 ### P. Comprobaciones obligatorias en `main`
+
+**PR de prueba #26 con *SCA - pip-audit* en rojo, cerrado sin fusionar:** [captura](evidencias/capturas/02-pr26-sca-en-rojo.png) · [salida](evidencias/capturas/02-pr26-sca-en-rojo.txt)
 
 | Comprobación | ¿Es obligatoria para fusionar en `main`? | Resultado en el PR de prueba (`test/puerta-sca`) |
 |---|---|---|
@@ -306,6 +312,9 @@ _Pendiente: completar con tu respuesta B5._ Lo que existe ahora y se puede enlaz
 - **Versión corregida:** `1.0.0`
 
 ### R. Verificación de la versión 1.0.0
+
+**Verificación correcta de `v1.0.1`:** [captura](evidencias/capturas/03-release-verificacion-correcta.png) · [salida](evidencias/capturas/03-release-verificacion-correcta.txt)  
+**Verificación fallida de una copia alterada:** [captura](evidencias/capturas/04-release-verificacion-fallida.png) · [salida](evidencias/capturas/04-release-verificacion-fallida.txt)
 
 | Comprobación | Comando | Resultado observado |
 |---|---|---|

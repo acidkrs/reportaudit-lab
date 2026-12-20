@@ -1,0 +1,59 @@
+alopez@reportaudit-lab (WSL2 Ubuntu 22.04) — 2026-12-20 18:17 CET
+
+$ gh release download v1.0.1 --repo acidkrs/reportaudit-lab && ls
+SHA256SUMS
+reportaudit-1.0.1.tar.gz
+reportaudit-provenance.sigstore.json
+reportaudit-sbom.cdx.json
+reportaudit-sbom.sigstore.json
+
+$ sha256sum -c SHA256SUMS
+reportaudit-1.0.1.tar.gz: OK
+reportaudit-sbom.cdx.json: OK
+
+# Firmada antes del cambio de nombre: la identidad del certificado es acidkrs/supply_chain
+$ gh attestation verify reportaudit-1.0.1.tar.gz --repo acidkrs/supply_chain
+Loaded digest sha256:854c7288b282ced6e15b7ed2a29cca15d3e5085166acbcb466795c61bbd743b9 for file://reportaudit-1.0.1.tar.gz
+Loaded 1 attestation from GitHub API
+
+The following policy criteria will be enforced:
+- Predicate type must match:................ https://slsa.dev/provenance/v1
+- Source Repository Owner URI must match:... https://github.com/acidkrs
+- Source Repository URI must match:......... https://github.com/acidkrs/supply_chain
+- Subject Alternative Name must match regex: (?i)^https://github\.com/acidkrs/supply_chain/
+- OIDC Issuer must match:................... https://token.actions.githubusercontent.com
+
+✓ Verification succeeded!
+
+The following 1 attestation matched the policy criteria
+
+- Attestation #1
+  - Build repo:..... acidkrs/supply_chain
+  - Build workflow:. .github/workflows/publicar-version.yml@refs/tags/v1.0.1
+  - Signer repo:.... acidkrs/supply_chain
+  - Signer workflow: .github/workflows/publicar-version.yml@refs/tags/v1.0.1
+
+exit code: 0
+
+$ gh attestation verify reportaudit-1.0.1.tar.gz --repo acidkrs/supply_chain --predicate-type https://cyclonedx.org/bom
+Loaded digest sha256:854c7288b282ced6e15b7ed2a29cca15d3e5085166acbcb466795c61bbd743b9 for file://reportaudit-1.0.1.tar.gz
+Loaded 1 attestation from GitHub API
+
+The following policy criteria will be enforced:
+- Predicate type must match:................ https://cyclonedx.org/bom
+- Source Repository Owner URI must match:... https://github.com/acidkrs
+- Source Repository URI must match:......... https://github.com/acidkrs/supply_chain
+- Subject Alternative Name must match regex: (?i)^https://github\.com/acidkrs/supply_chain/
+- OIDC Issuer must match:................... https://token.actions.githubusercontent.com
+
+✓ Verification succeeded!
+
+The following 1 attestation matched the policy criteria
+
+- Attestation #1
+  - Build repo:..... acidkrs/supply_chain
+  - Build workflow:. .github/workflows/publicar-version.yml@refs/tags/v1.0.1
+  - Signer repo:.... acidkrs/supply_chain
+  - Signer workflow: .github/workflows/publicar-version.yml@refs/tags/v1.0.1
+
+exit code: 0
