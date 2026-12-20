@@ -35,3 +35,14 @@ def test_misma_password_genera_sales_distintas():
     assert len(bytes.fromhex(hash_1)) == 32
     assert sal_1 != sal_2
     assert hash_1 != hash_2
+
+def test_avisa_si_falta_wkhtmltopdf(capsys):
+    with patch.object(
+        reporte_auditoria.subprocess,
+        "run",
+        side_effect=FileNotFoundError,
+    ):
+        salida = reporte_auditoria.convertir_a_pdf("informe.html")
+
+    assert salida == "informe.html.pdf"
+    assert "no se generó el PDF" in capsys.readouterr().out
