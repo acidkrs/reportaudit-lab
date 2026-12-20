@@ -113,56 +113,141 @@ justificación.
 
 ## Preguntas de comprobación (Sección 7 de la guía)
 
-1. **¿Qué vive en Windows, qué vive en Ubuntu (WSL2) y qué vive en GitHub? ¿Por qué se trabaja en Ubuntu?**
-   En Windows están el editor (VS Code, conectado a WSL) y el navegador para GitHub y SonarQube Cloud. En Ubuntu (WSL2) están el clon del repositorio, el entorno virtual de Python, las herramientas de `tools/` (Syft, Grype, Trivy, Gitleaks), el hook de Semgrep con pre-commit y `gh`. En GitHub están el repositorio remoto, Actions (CodeQL, SonarQube Cloud, pip-audit, Gitleaks y Scorecard), Dependabot, la configuración de seguridad, las releases y las atestaciones. Se trabaja en Ubuntu porque es el mismo sistema que usan los *runners* `ubuntu-latest` de CI: los binarios, las rutas, los permisos y los finales de línea se comportan igual en local y en el pipeline.
+### Pregunta 1
 
-2. **Dependencia directa y transitiva, con un ejemplo del SBOM y de `# via`.**
-   Una dependencia directa es la que el equipo decide usar y declara en `requirements.in`; una transitiva llega porque la necesita otra dependencia. `flask` es directa: en `requirements.txt` aparece `# via -r requirements.in`. `werkzeug` es transitiva: `# via flask`. En `sbom.cyclonedx.json` las dos aparecen al mismo nivel (`pkg:pypi/flask@3.0.0` y `pkg:pypi/werkzeug@3.0.1`) y el SBOM no indica quién trajo a quién: esa relación la da `# via`. 2 dependencias directas se convierten en 9 componentes Python: el iceberg. Además, 12 de las 13 vulnerabilidades estaban en transitivas.
+> ¿Qué vive en Windows, qué vive en Ubuntu (WSL2) y qué vive en GitHub en este laboratorio? ¿Por qué el proyecto se trabaja en Ubuntu?
 
-3. **¿Qué son un *source* y un *sink*? Ejemplo real entre `servicio.py` y `reporte_auditoria.py`.**
-   Un *source* es el punto por donde entra un dato que controla el usuario, y un *sink* es la operación peligrosa si ese dato llega sin validar. Ejemplo: `cliente = request.args.get("cliente", "")` en `servicio.py:41` (*source*) pasa a `buscar_reportes_cliente(cliente)`, que en `reporte_auditoria.py:41` lo concatena en la consulta y la ejecuta con `cursor.execute(query)` en la línea 42 (*sink*). CodeQL lo detecta precisamente porque sigue ese flujo entre los dos archivos.
+**Respuesta:**
 
-4. **¿Por qué `o'brien_ltd` hacía fallar la consulta y por qué demuestra la inyección?**
-   La consulta se construía como `... WHERE cliente = '` + nombre + `'`. El apóstrofo de `o'brien_ltd` cerraba la cadena SQL antes de tiempo (`'o'brien_ltd'`) y SQLite devolvía un error de sintaxis. Eso demuestra que el dato del usuario se interpretaba como **código SQL** y no como un valor: si un apóstrofo rompe la consulta, un texto como `' OR '1'='1` la reescribe. La corrección (PR #22) usa un parámetro `?`, de modo que el nombre llega siempre como dato.
+En Windows están el editor (VS Code, conectado a WSL) y el navegador para GitHub y SonarQube Cloud. En Ubuntu (WSL2) están el clon del repositorio, el entorno virtual de Python, las herramientas de `tools/` (Syft, Grype, Trivy, Gitleaks), el hook de Semgrep con pre-commit y `gh`. En GitHub están el repositorio remoto, Actions (CodeQL, SonarQube Cloud, pip-audit, Gitleaks y Scorecard), Dependabot, la configuración de seguridad, las releases y las atestaciones. Se trabaja en Ubuntu porque es el mismo sistema que usan los *runners* `ubuntu-latest` de CI: los binarios, las rutas, los permisos y los finales de línea se comportan igual en local y en el pipeline.
 
-5. **¿Qué aporta el hook de Semgrep que no aportan SonarQube Cloud y CodeQL? ¿Por qué no basta solo?**
-   Se ejecuta en mi máquina **antes** de crear el commit: el problema no llega al historial ni al repositorio remoto y la respuesta tarda segundos, no minutos. Pero no basta: se puede saltar con `git commit --no-verify`, solo funciona si cada persona lo instala, y no se ejecuta en commits hechos desde la web de GitHub (el PR #37 se editó desde el navegador). Además, sus reglas no detectaron las inyecciones H1 y H2. Por eso los checks obligatorios en el servidor son la barrera real.
+### Pregunta 2
 
-6. **Las herramientas no detectaron lo mismo. ¿Es un error de alguna?**
-   No. Cada una usa una técnica distinta y la matriz lo refleja. CodeQL hace análisis de flujo de datos (*taint*) y encontró H1, H2 y H4, pero no el patrón `yaml.load`. Semgrep busca patrones sintácticos y encontró H3 y H4, pero no las inyecciones, que necesitan seguir el dato entre archivos. Trivy está orientado a dependencias y secretos con reglas genéricas, y no reconoció las credenciales. Gitleaks solo encontró H6 con una regla propia. Son limitaciones de diseño, no fallos, y justifican la defensa en profundidad.
+> Explica la diferencia entre una dependencia directa y una transitiva, con un ejemplo tomado de tu `sbom.cyclonedx.json` y del `# via` de `requirements.txt`.
 
-7. **¿Por qué el PR de código no cerró las alertas de Dependabot, ni el de Dependabot las de CodeQL?**
-   Miran cosas distintas. Las alertas de CodeQL se refieren a **nuestro código** (`app/`) y se cerraron al fusionar el PR #22, que cambió `reporte_auditoria.py`. Las de Dependabot se refieren a **versiones de dependencias** en `requirements.txt` y se cerraron con el PR #21, que solo tocó `requirements.in` y `requirements.txt`. Cambiar el código no cambia las versiones instaladas, y actualizar una librería no corrige una consulta mal construida.
+**Respuesta:**
 
-8. **¿Diferencia entre borrar un secreto del código y corregir de verdad el problema?**
-   Borrarlo solo cambia la versión actual del archivo: el valor sigue en el commit `e7bc6e4`, en cada clon y *fork* y en el paquete de la release `v1.0.0`. Corregirlo de verdad requiere: **rotar o revocar** la credencial para que el valor filtrado deje de servir, sacarla del código (variables de entorno, PR #33) y evitar que se repita (regla de Gitleaks como check obligatorio y *push protection*).
+Una dependencia directa es la que el equipo decide usar y declara en `requirements.in`; una transitiva llega porque la necesita otra dependencia. `flask` es directa: en `requirements.txt` aparece `# via -r requirements.in`. `werkzeug` es transitiva: `# via flask`. En `sbom.cyclonedx.json` las dos aparecen al mismo nivel (`pkg:pypi/flask@3.0.0` y `pkg:pypi/werkzeug@3.0.1`) y el SBOM no indica quién trajo a quién: esa relación la da `# via`. 2 dependencias directas se convierten en 9 componentes Python: el iceberg. Además, 12 de las 13 vulnerabilidades estaban en transitivas.
 
-9. **¿Qué resuelve un VEX que «ignorar la alerta» no resuelve? Explica tu VEX.**
-   Ignorar una alerta la oculta sin dejar constancia de quién decidió, por qué ni para qué versión. Un VEX es una declaración estándar y legible por máquinas (OpenVEX) que dice qué producto, qué vulnerabilidad, qué estado y con qué justificación. Las herramientas la entienden (`grype --vex`), se puede compartir con clientes y auditores, y se revisa cuando cambia el producto. Mi VEX declara CVE-2024-34069 en `werkzeug@3.0.1` como `not_affected` con `vulnerable_code_not_in_execute_path`: la vulnerabilidad está en el depurador de Werkzeug y ReportAudit arranca con `debug=False` y solo escucha en `127.0.0.1`. Aun así, werkzeug se actualizó a 3.1.9.
+### Pregunta 3
 
-10. **¿Qué comprueba el instalador antes de ejecutar un binario y qué no puede garantizar (caso Trivy 2026)?**
-    `scripts/instalar_herramientas.py` descarga una versión **exacta** (Trivy 0.74.0, nunca «la última») y el `checksums.txt` de esa misma release. Calcula el SHA-256 del archivo y, si no coincide con el publicado, se detiene sin instalar. Esto garantiza **integridad**: lo que llega es lo que el proyecto publicó. No garantiza **autenticidad**: el archivo y su checksum salen del mismo sitio. Si el canal de publicación del proyecto está comprometido, como en el incidente de Trivy de 2026, el atacante publica un binario malicioso con su checksum correcto y la comprobación pasa. Fijar la versión solo protege si esa versión es anterior al compromiso. Para más garantía hay que verificar firmas o atestaciones ligadas al workflow que construyó el binario, lo mismo que hacemos con `gh attestation verify` en nuestras releases.
+> ¿Qué son un *source* y un *sink*? Señala un ejemplo real que atraviese `servicio.py` y `reporte_auditoria.py`.
 
-11. **¿Por qué el código actual está limpio para Gitleaks y el historial no? ¿Qué medida cierra el riesgo?**
-    `gitleaks dir` analiza los archivos tal como están ahora, y desde el PR #33 las credenciales se leen del entorno. `gitleaks git` recorre todos los commits, y en `e7bc6e4` las líneas 21 y 22 siguen conteniendo los valores. `.gitleaksignore` solo silencia esos hallazgos conocidos para que el check no falle siempre, y reescribir el historial ya no serviría porque el repositorio es público y existen clones y una release. La única medida que cierra el riesgo es **rotar** las dos credenciales.
+**Respuesta:**
 
-12. **¿Por qué no se exigió pip-audit desde la Parte G? La idea de *ratchet*.**
-    En la Parte G el repositorio tenía 13 vulnerabilidades conocidas en sus dependencias. Exigir pip-audit en ese momento habría puesto en rojo todos los PR, incluso los que no tocaban dependencias, y el equipo habría acabado desactivando la comprobación. El *ratchet* (trinquete) consiste en primero reducir la deuda (PR #21: de 13 a 0) y después fijar ese nivel como mínimo obligatorio (PR #25, check requerido en `main`). A partir de ahí el nivel solo puede mejorar. El PR #26 lo demostró: bajar werkzeug a una versión vulnerable puso *SCA - pip-audit* en rojo y el PR no se pudo fusionar.
+Un *source* es el punto por donde entra un dato que controla el usuario, y un *sink* es la operación peligrosa si ese dato llega sin validar. Ejemplo: `cliente = request.args.get("cliente", "")` en `servicio.py:41` (*source*) pasa a `buscar_reportes_cliente(cliente)`, que en `reporte_auditoria.py:41` lo concatena en la consulta y la ejecuta con `cursor.execute(query)` en la línea 42 (*sink*). CodeQL lo detecta precisamente porque sigue ese flujo entre los dos archivos.
 
-13. **¿Diferencia entre una alerta de Dependabot y el check obligatorio *SCA - pip-audit*?**
-    Dependabot es **asíncrono e informativo**: vigila lo que ya está en `main` y avisa cuando se publica un aviso nuevo para una dependencia existente, aunque nadie haya tocado el código, pero no bloquea nada. El check pip-audit es **síncrono y bloqueante**: se ejecuta en cada PR e impide fusionar un cambio que introduce una dependencia vulnerable. Son complementarios: el check evita que entre una vulnerabilidad conocida, y Dependabot detecta las que se descubren después.
+### Pregunta 4
 
-14. **¿Por qué usar el canal privado y no un Issue? ¿Qué papel cumple `SECURITY.md`?**
-    Un Issue es público: describiría cómo atacar el servicio a todo el mundo antes de que exista una corrección. El canal privado (*Report a vulnerability*) crea un borrador de aviso visible solo para los mantenedores y el informante. Eso permite corregir en privado, solicitar un CVE y publicar el aviso junto con la versión corregida, como en el simulacro GHSA-cv2r-gqcr-j692. `SECURITY.md` es el punto de entrada: indica dónde y cómo informar, los plazos de respuesta (3, 10 y 90 días), las versiones con soporte (1.x hasta el 2031-10-31), el *safe harbour* y cómo verificar las releases. Cubre los requisitos de política de divulgación y contacto del CRA (anexo I, parte II, puntos 5 y 6).
+> ¿Por qué el cliente `o'brien_ltd` hacía fallar la consulta original, y por qué eso demuestra que existía una inyección SQL?
 
-15. **¿Qué demuestra `gh attestation verify` sobre `reportaudit-1.0.0.tar.gz` y qué no? ¿Por qué no basta `SHA256SUMS`?**
-    **Demuestra** que el SHA-256 del archivo coincide con una atestación firmada con Sigstore. El certificado de esa firma se emitió al workflow `publicar-version.yml` del repositorio en la etiqueta `v1.0.0` y quedó registrado en el log de transparencia. Es decir, el archivo lo construyó nuestro pipeline a partir de ese código. **No demuestra** que el código sea seguro, que las dependencias o las acciones usadas en el build no estuvieran comprometidas, ni que alguien revisara el contenido. `SHA256SUMS` solo prueba integridad respecto a un archivo que está junto al paquete: quien pueda sustituir el paquete puede sustituir también `SHA256SUMS`, y este no contiene ninguna identidad. La copia alterada pasó de «verificada» a `HTTP 404`, porque no existe ninguna atestación para su hash.
+**Respuesta:**
 
-16. **Scorecard da 0 en *Maintained*. ¿Es un problema de seguridad? ¿Qué enseña sobre las métricas?**
-    No. El motivo que da Scorecard es *«project was created within the last 90 days»*: el repositorio es nuevo y no tiene historial de actividad suficiente, no una vulnerabilidad. Lo mismo pasa con *Branch-Protection* (-1), que no se pudo evaluar por los permisos del token aunque `main` sí está protegida. Una métrica es una señal automática, no un veredicto: hay que leer el motivo de cada puntuación antes de sacar conclusiones, y no conviene «arreglar» el número sin arreglar lo que mide.
+La consulta se construía como `... WHERE cliente = '` + nombre + `'`. El apóstrofo de `o'brien_ltd` cerraba la cadena SQL antes de tiempo (`'o'brien_ltd'`) y SQLite devolvía un error de sintaxis. Eso demuestra que el dato del usuario se interpretaba como **código SQL** y no como un valor: si un apóstrofo rompe la consulta, un texto como `' OR '1'='1` la reescribe. La corrección (PR #22) usa un parámetro `?`, de modo que el nombre llega siempre como dato.
 
-17. **Compara tu expediente (Parte T) con tu respuesta B5 de la Práctica 2.**
-    _Pendiente: completar con tu respuesta B5._ Lo que existe ahora y se puede enlazar: el SBOM atestado en la release, `SHA256SUMS` y la procedencia firmada con Sigstore, `SECURITY.md` con canal privado y período de soporte, el borrador de aviso del simulacro, los checks obligatorios en `main`, Dependabot, Scorecard semanal y el VEX. Lo que sigue sin existir: la evaluación de riesgos documentada, la documentación técnica completa del anexo VII, la declaración UE de conformidad y el marcado CE (sección final del expediente).
+### Pregunta 5
+
+> ¿Qué aporta el hook de Semgrep que no aportan SonarQube Cloud y CodeQL? ¿Y por qué el hook solo no basta?
+
+**Respuesta:**
+
+Se ejecuta en mi máquina **antes** de crear el commit: el problema no llega al historial ni al repositorio remoto y la respuesta tarda segundos, no minutos. Pero no basta: se puede saltar con `git commit --no-verify`, solo funciona si cada persona lo instala, y no se ejecuta en commits hechos desde la web de GitHub (el PR #37 se editó desde el navegador). Además, sus reglas no detectaron las inyecciones H1 y H2. Por eso los checks obligatorios en el servidor son la barrera real.
+
+### Pregunta 6
+
+> SonarQube Cloud, CodeQL, Semgrep y Trivy no detectaron exactamente lo mismo. ¿Es un error de alguna herramienta? Justifica con tu matriz de detección.
+
+**Respuesta:**
+
+No. Cada una usa una técnica distinta y la matriz lo refleja. CodeQL hace análisis de flujo de datos (*taint*) y encontró H1, H2 y H4, pero no el patrón `yaml.load`. Semgrep busca patrones sintácticos y encontró H3 y H4, pero no las inyecciones, que necesitan seguir el dato entre archivos. Trivy está orientado a dependencias y secretos con reglas genéricas, y no reconoció las credenciales. Gitleaks solo encontró H6 con una regla propia. Son limitaciones de diseño, no fallos, y justifican la defensa en profundidad.
+
+### Pregunta 7
+
+> ¿Por qué tu Pull Request de código no cerró las alertas de Dependabot, ni el PR de Dependabot cerró las de CodeQL?
+
+**Respuesta:**
+
+Miran cosas distintas. Las alertas de CodeQL se refieren a **nuestro código** (`app/`) y se cerraron al fusionar el PR #22, que cambió `reporte_auditoria.py`. Las de Dependabot se refieren a **versiones de dependencias** en `requirements.txt` y se cerraron con el PR #21, que solo tocó `requirements.in` y `requirements.txt`. Cambiar el código no cambia las versiones instaladas, y actualizar una librería no corrige una consulta mal construida.
+
+### Pregunta 8
+
+> ¿Qué diferencia hay entre borrar un secreto del código y corregir de verdad el problema?
+
+**Respuesta:**
+
+Borrarlo solo cambia la versión actual del archivo: el valor sigue en el commit `e7bc6e4`, en cada clon y *fork* y en el paquete de la release `v1.0.0`. Corregirlo de verdad requiere: **rotar o revocar** la credencial para que el valor filtrado deje de servir, sacarla del código (variables de entorno, PR #33) y evitar que se repita (regla de Gitleaks como check obligatorio y *push protection*).
+
+### Pregunta 9
+
+> ¿Qué problema resuelve un documento VEX que «ignorar la alerta» no resuelve? Explica el VEX que redactaste.
+
+**Respuesta:**
+
+Ignorar una alerta la oculta sin dejar constancia de quién decidió, por qué ni para qué versión. Un VEX es una declaración estándar y legible por máquinas (OpenVEX) que dice qué producto, qué vulnerabilidad, qué estado y con qué justificación. Las herramientas la entienden (`grype --vex`), se puede compartir con clientes y auditores, y se revisa cuando cambia el producto. Mi VEX declara CVE-2024-34069 en `werkzeug@3.0.1` como `not_affected` con `vulnerable_code_not_in_execute_path`: la vulnerabilidad está en el depurador de Werkzeug y ReportAudit arranca con `debug=False` y solo escucha en `127.0.0.1`. Aun así, werkzeug se actualizó a 3.1.9.
+
+### Pregunta 10
+
+> ¿Qué comprueba el instalador de herramientas antes de ejecutar un binario, y qué no puede garantizar, a la luz del caso Trivy de 2026?
+
+**Respuesta:**
+
+`scripts/instalar_herramientas.py` descarga una versión **exacta** (Trivy 0.74.0, nunca «la última») y el `checksums.txt` de esa misma release. Calcula el SHA-256 del archivo y, si no coincide con el publicado, se detiene sin instalar. Esto garantiza **integridad**: lo que llega es lo que el proyecto publicó. No garantiza **autenticidad**: el archivo y su checksum salen del mismo sitio. Si el canal de publicación del proyecto está comprometido, como en el incidente de Trivy de 2026, el atacante publica un binario malicioso con su checksum correcto y la comprobación pasa. Fijar la versión solo protege si esa versión es anterior al compromiso. Para más garantía hay que verificar firmas o atestaciones ligadas al workflow que construyó el binario, lo mismo que hacemos con `gh attestation verify` en nuestras releases.
+
+### Pregunta 11
+
+> ¿Por qué el código actual de ReportAudit está limpio para Gitleaks y su historial no? ¿Qué medida cierra realmente el riesgo?
+
+**Respuesta:**
+
+`gitleaks dir` analiza los archivos tal como están ahora, y desde el PR #33 las credenciales se leen del entorno. `gitleaks git` recorre todos los commits, y en `e7bc6e4` las líneas 21 y 22 siguen conteniendo los valores. `.gitleaksignore` solo silencia esos hallazgos conocidos para que el check no falle siempre, y reescribir el historial ya no serviría porque el repositorio es público y existen clones y una release. La única medida que cierra el riesgo es **rotar** las dos credenciales.
+
+### Pregunta 12
+
+> ¿Por qué no se exigió pip-audit desde la Parte G? Explica la idea de *ratchet* con tu propio repositorio.
+
+**Respuesta:**
+
+En la Parte G el repositorio tenía 13 vulnerabilidades conocidas en sus dependencias. Exigir pip-audit en ese momento habría puesto en rojo todos los PR, incluso los que no tocaban dependencias, y el equipo habría acabado desactivando la comprobación. El *ratchet* (trinquete) consiste en primero reducir la deuda (PR #21: de 13 a 0) y después fijar ese nivel como mínimo obligatorio (PR #25, check requerido en `main`). A partir de ahí el nivel solo puede mejorar. El PR #26 lo demostró: bajar werkzeug a una versión vulnerable puso *SCA - pip-audit* en rojo y el PR no se pudo fusionar.
+
+### Pregunta 13
+
+> ¿Qué diferencia hay entre una alerta de Dependabot y el check obligatorio `SCA - pip-audit`?
+
+**Respuesta:**
+
+Dependabot es **asíncrono e informativo**: vigila lo que ya está en `main` y avisa cuando se publica un aviso nuevo para una dependencia existente, aunque nadie haya tocado el código, pero no bloquea nada. El check pip-audit es **síncrono y bloqueante**: se ejecuta en cada PR e impide fusionar un cambio que introduce una dependencia vulnerable. Son complementarios: el check evita que entre una vulnerabilidad conocida, y Dependabot detecta las que se descubren después.
+
+### Pregunta 14
+
+> ¿Por qué un investigador debe usar el canal privado y no un Issue? ¿Qué papel cumple `SECURITY.md`?
+
+**Respuesta:**
+
+Un Issue es público: describiría cómo atacar el servicio a todo el mundo antes de que exista una corrección. El canal privado (*Report a vulnerability*) crea un borrador de aviso visible solo para los mantenedores y el informante. Eso permite corregir en privado, solicitar un CVE y publicar el aviso junto con la versión corregida, como en el simulacro GHSA-cv2r-gqcr-j692. `SECURITY.md` es el punto de entrada: indica dónde y cómo informar, los plazos de respuesta (3, 10 y 90 días), las versiones con soporte (1.x hasta el 2031-10-31), el *safe harbour* y cómo verificar las releases. Cubre los requisitos de política de divulgación y contacto del CRA (anexo I, parte II, puntos 5 y 6).
+
+### Pregunta 15
+
+> ¿Qué demuestra `gh attestation verify` sobre `reportaudit-1.0.0.tar.gz`, y qué no demuestra? ¿Por qué no basta con `SHA256SUMS`?
+
+**Respuesta:**
+
+**Demuestra** que el SHA-256 del archivo coincide con una atestación firmada con Sigstore. El certificado de esa firma se emitió al workflow `publicar-version.yml` del repositorio en la etiqueta `v1.0.0` y quedó registrado en el log de transparencia. Es decir, el archivo lo construyó nuestro pipeline a partir de ese código. **No demuestra** que el código sea seguro, que las dependencias o las acciones usadas en el build no estuvieran comprometidas, ni que alguien revisara el contenido. `SHA256SUMS` solo prueba integridad respecto a un archivo que está junto al paquete: quien pueda sustituir el paquete puede sustituir también `SHA256SUMS`, y este no contiene ninguna identidad. La copia alterada pasó de «verificada» a `HTTP 404`, porque no existe ninguna atestación para su hash.
+
+### Pregunta 16
+
+> Scorecard da un 0 en *Maintained* a ReportAudit. ¿Es un problema de seguridad? ¿Qué te enseña sobre leer métricas?
+
+**Respuesta:**
+
+No. El motivo que da Scorecard es *«project was created within the last 90 days»*: el repositorio es nuevo y no tiene historial de actividad suficiente, no una vulnerabilidad. Lo mismo pasa con *Branch-Protection* (-1), que no se pudo evaluar por los permisos del token aunque `main` sí está protegida. Una métrica es una señal automática, no un veredicto: hay que leer el motivo de cada puntuación antes de sacar conclusiones, y no conviene «arreglar» el número sin arreglar lo que mide.
+
+### Pregunta 17
+
+> Compara tu expediente de evidencias (Parte T) con tu respuesta B5 de la Práctica 2: ¿qué evidencia imaginaste que ahora existe de verdad, y cuál sigue sin existir?
+
+**Respuesta:**
+
+_Pendiente: completar con tu respuesta B5._ Lo que existe ahora y se puede enlazar: el SBOM atestado en la release, `SHA256SUMS` y la procedencia firmada con Sigstore, `SECURITY.md` con canal privado y período de soporte, el borrador de aviso del simulacro, los checks obligatorios en `main`, Dependabot, Scorecard semanal y el VEX. Lo que sigue sin existir: la evaluación de riesgos documentada, la documentación técnica completa del anexo VII, la declaración UE de conformidad y el marcado CE (sección final del expediente).
 
 ## Backlog del laboratorio (Issues)
 
