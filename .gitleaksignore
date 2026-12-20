@@ -1,4 +1,4 @@
-]633;E;echo "# Credentials exposed in the import commit and rotated in Part M.";6d2f6b4a-2dc8-4597-b1dc-1a67b6e3667a]633;C# Credentials exposed in the import commit and rotated in Part M.
+# Credentials exposed in the import commit and rotated in Part M.
 35c7cb02a5c31e7baed34735a2190c6e9ed7706c:sonar-project.properties:generic-api-key:3
 e7bc6e4487fd9c3fc833956f2d9441b3848fa16e:app/reporte_auditoria.py:reportaudit-hardcoded-credential:21
 e7bc6e4487fd9c3fc833956f2d9441b3848fa16e:app/reporte_auditoria.py:reportaudit-hardcoded-credential:22
