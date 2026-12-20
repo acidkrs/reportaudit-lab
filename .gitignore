@@ -16,3 +16,7 @@ tools/
 
 # --- Secretos locales: NUNCA se versionan ---
 .env
+
+# --- Informes de cobertura generados por pytest-cov ---
+.coverage
+coverage.xml
