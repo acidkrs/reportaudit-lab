@@ -1,7 +1,7 @@
 # Laboratorio 1 — Bitácora de auditoría de la cadena de suministro
 
 - **Autor/a:** Antonio López Muñoz
-- **Repositorio:** https://github.com/acidkrs/supply_chain
+- **Repositorio:** https://github.com/acidkrs/reportaudit-lab (antes `acidkrs/supply_chain`)
 - **Sistema operativo y versión de Python usados:** Ubuntu 22.04.1 LTS (WSL2), Python 3.10.12 en local; Python 3.11 y 3.12 en GitHub Actions
 
 > Completa cada sección en el momento en que la guía te lo pide, no al final.
@@ -160,6 +160,8 @@ justificación.
 | Procedencia del artefacto (SLSA) | `gh attestation verify reportaudit-1.0.0.tar.gz --repo acidkrs/supply_chain` | Verificación correcta (código de salida 0) |
 | Atestación del SBOM asociado al artefacto | `gh attestation verify reportaudit-1.0.0.tar.gz --repo acidkrs/supply_chain --predicate-type https://cyclonedx.org/bom` | Verificación correcta: 1 atestación con `predicateType` `https://cyclonedx.org/bom` |
 | Verificación de una copia alterada | `gh attestation verify alterado.tar.gz --repo acidkrs/supply_chain` | Falla: `HTTP 404: Not Found`. Ninguna atestación corresponde al nuevo SHA-256 |
+
+> El repositorio se renombró de `acidkrs/supply_chain` a `acidkrs/reportaudit-lab` después de esta verificación. Las atestaciones de 1.0.0 y 1.0.1 conservan el nombre anterior en su certificado: `--repo acidkrs/supply_chain` las verifica y `--repo acidkrs/reportaudit-lab` falla con `expected SourceRepositoryURI to be https://github.com/acidkrs/reportaudit-lab`.
 
 ### S. Evaluación de madurez con OpenSSF Scorecard
 
