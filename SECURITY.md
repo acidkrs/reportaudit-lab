@@ -9,7 +9,7 @@
 
 ## Reporting a vulnerability
 
-Please **do not** open a public issue. Use GitHub to [report the vulnerability privately](https://github.com/acidkrs/supply_chain/security/advisories/new).
+Please **do not** open a public issue. Use GitHub to [report the vulnerability privately](https://github.com/acidkrs/reportaudit-lab/security/advisories/new).
 
 Include the affected version, steps to reproduce the issue, the impact you observed and, if you have one, a suggested fix.
 
@@ -36,5 +36,7 @@ VERSION="1.0.0"
 sha256sum -c SHA256SUMS
 
 gh attestation verify "reportaudit-${VERSION}.tar.gz" \
-    --repo acidkrs/supply_chain
+    --repo acidkrs/reportaudit-lab
 ```
+
+Releases 1.0.0 and 1.0.1 were signed before the repository was renamed from `acidkrs/supply_chain`. Verify them with `--repo acidkrs/supply_chain`, the identity recorded in their Sigstore certificates.
