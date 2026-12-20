@@ -1,16 +1,19 @@
 {
   "@context": "https://openvex.dev/ns/v0.2.0",
-  "@id": "https://github.com/TU-USUARIO/reportaudit-lab/vex/2026-001",
-  "author": "Nombre Apellido <tu-correo@ejemplo.com>",
-  "timestamp": "2026-10-01T10:00:00Z",
+  "@id": "https://github.com/acidkrs/reportaudit-lab/vex/2026-001",
+  "author": "Antonio López Muñoz (GitHub: acidkrs)",
+  "timestamp": "2026-12-20T12:30:00Z",
   "version": 1,
   "statements": [
     {
-      "vulnerability": { "name": "CVE-XXXX-XXXXX" },
-      "products": [ { "@id": "pkg:pypi/paquete@version" } ],
+      "vulnerability": {
+        "name": "CVE-2024-34069",
+        "aliases": ["GHSA-2g68-c3qc-8985"]
+      },
+      "products": [ { "@id": "pkg:pypi/werkzeug@3.0.1" } ],
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "Explica aquí, con evidencia del código, por qué la vulnerabilidad no es explotable en ReportAudit."
+      "impact_statement": "The vulnerability is in the Werkzeug interactive debugger. ReportAudit starts Flask with debug=False (app/servicio.py, app.run(..., debug=False)) and never enables the debugger, so the vulnerable code is never executed. The service also listens only on 127.0.0.1. Werkzeug was upgraded to 3.1.9 in PR #21 anyway, as defence in depth."
     }
   ]
 }
