@@ -57,23 +57,18 @@ CARACTERES_PERMITIDOS = INICIO_PERMITIDO + ".-"
 
 
 def convertir_a_pdf(nombre_archivo):
-    if not nombre_archivo or not nombre_archivo.endswith(".html"):
+    if nombre_archivo != "informe.html":
         raise ValueError("Nombre de archivo no válido")
-
-    if nombre_archivo[0] not in INICIO_PERMITIDO:
-        raise ValueError("Nombre de archivo no válido")
-
-    if any(c not in CARACTERES_PERMITIDOS for c in nombre_archivo):
-        raise ValueError("Nombre de archivo no válido")
-
-    salida = nombre_archivo + ".pdf"
 
     try:
-        subprocess.run(["wkhtmltopdf", nombre_archivo, salida], check=False)
+        subprocess.run(
+            ["wkhtmltopdf", "informe.html", "informe.html.pdf"],
+            check=False,
+        )
     except FileNotFoundError:
         print("Aviso: wkhtmltopdf no está instalado; no se generó el PDF.")
 
-    return salida
+    return "informe.html.pdf"
 
 
 def hash_password_legacy(password):
