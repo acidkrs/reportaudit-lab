@@ -49,11 +49,21 @@ import re
 import subprocess
 
 
-NOMBRE_HTML_VALIDO = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*\.html")
+from string import ascii_letters, digits
+
+
+INICIO_PERMITIDO = ascii_letters + digits + "_"
+CARACTERES_PERMITIDOS = INICIO_PERMITIDO + ".-"
 
 
 def convertir_a_pdf(nombre_archivo):
-    if not NOMBRE_HTML_VALIDO.fullmatch(nombre_archivo):
+    if not nombre_archivo or not nombre_archivo.endswith(".html"):
+        raise ValueError("Nombre de archivo no válido")
+
+    if nombre_archivo[0] not in INICIO_PERMITIDO:
+        raise ValueError("Nombre de archivo no válido")
+
+    if any(c not in CARACTERES_PERMITIDOS for c in nombre_archivo):
         raise ValueError("Nombre de archivo no válido")
 
     salida = nombre_archivo + ".pdf"
