@@ -17,9 +17,9 @@ import sqlite3
 
 import yaml
 
-# --- Configuración "temporal" mientras se decide el gestor de secretos ---
-NOTIFICATION_API_KEY = "Rq7Hx2Lm9Xc4Vb8Nz1Kd6Fs3Tg5Wy0Pj2Re4UaBt"
-SMTP_PASSWORD = "R3port2024!Audit"
+# --- Credenciales: se leen del entorno, nunca del código ---
+NOTIFICATION_API_KEY = os.environ.get("REPORTAUDIT_NOTIFICATION_API_KEY", "")
+SMTP_PASSWORD = os.environ.get("REPORTAUDIT_SMTP_PASSWORD", "")
 
 RUTA_DB = os.path.join(os.path.dirname(__file__), "..", "reportes.db")
 
