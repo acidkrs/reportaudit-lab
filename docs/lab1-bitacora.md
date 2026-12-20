@@ -38,19 +38,19 @@ llegues a la parte correspondiente.
 
 | Hallazgo | Manual (B) | SonarQube for IDE sin conexión (D) | SonarQube for IDE en Connected Mode (E) | SonarQube Cloud (F) | CodeQL (F) | Semgrep (G) | Trivy (K) |
 |---|---|---|---|---|---|---|---|
-| H1 Inyección SQL en `buscar_reportes_cliente` | ✓ | _pendiente_ | _pendiente_ | ✓ `pythonsecurity:S3649` | ✓ `py/sql-injection` | ✗ | n/a |
-| H2 Inyección de comandos en `convertir_a_pdf` | ✓ | _pendiente_ | _pendiente_ | ✓ `pythonsecurity:S2076` | ✓ `py/command-line-injection` | ✗ | n/a |
-| H3 Deserialización YAML insegura en `cargar_configuracion` | ✓ | _pendiente_ | _pendiente_ | ✗ | ✗ | ✓ `avoid-pyyaml-load` | n/a |
-| H4 Hash MD5 en `hash_password_legacy` | ✓ | _pendiente_ | _pendiente_ | ✓ `python:S4790` | ✓ `py/weak-sensitive-data-hashing` | ✓ `insecure-hash-algorithm-md5`, `md5-used-as-password` | n/a |
-| H5 Clave de API escrita en el código | ✓ | _pendiente_ | _pendiente_ | ✗ | ✗ (solo `py/clear-text-logging-sensitive-data` en la línea 62, por imprimir parte de la clave) | ✗ | ✗ |
-| H6 Contraseña SMTP escrita en el código | ✓ | _pendiente_ | _pendiente_ | ✓ `python:S2068`, `secrets:S7552` | ✗ | ✗ | ✗ |
+| H1 Inyección SQL en `buscar_reportes_cliente` | ✓ | ✗ | ✗ | ✓ `pythonsecurity:S3649` | ✓ `py/sql-injection` | ✗ | n/a |
+| H2 Inyección de comandos en `convertir_a_pdf` | ✓ | ✗ | ✗ | ✓ `pythonsecurity:S2076` | ✓ `py/command-line-injection` | ✗ | n/a |
+| H3 Deserialización YAML insegura en `cargar_configuracion` | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ `avoid-pyyaml-load` | n/a |
+| H4 Hash MD5 en `hash_password_legacy` | ✓ | ✓ `python:S4790` | ✓ `python:S4790` | ✓ `python:S4790` | ✓ `py/weak-sensitive-data-hashing` | ✓ `insecure-hash-algorithm-md5`, `md5-used-as-password` | n/a |
+| H5 Clave de API escrita en el código | ✓ | ✗ | ✗ | ✗ | ✗ (solo `py/clear-text-logging-sensitive-data` en la línea 62, por imprimir parte de la clave) | ✗ | ✗ |
+| H6 Contraseña SMTP escrita en el código | ✓ | ✓ `python:S2068` | ✓ `python:S2068`, `secrets:S7552` | ✓ `python:S2068`, `secrets:S7552` | ✗ | ✗ | ✗ |
 
-> Columnas SonarQube Cloud, CodeQL, Semgrep y Trivy medidas sobre el código original (commit de importación `e7bc6e4`): incidencias de SonarQube Cloud (API `issues/search`, todas en estado *Closed/Fixed*), alertas de CodeQL en Security → Code scanning, `semgrep --config=p/python --config=p/secrets app` y `trivy fs --scanners secret app`. **H5 (clave de API) solo la detectó Gitleaks**, con la regla por defecto `generic-api-key`. H6 la detectaron SonarQube Cloud y la regla propia de Gitleaks `reportaudit-hardcoded-credential` (parte O).
+> Columnas SonarQube Cloud, CodeQL, Semgrep y Trivy medidas sobre el código original (commit de importación `e7bc6e4`): incidencias de SonarQube Cloud (API `issues/search`, todas en estado *Closed/Fixed*), alertas de CodeQL en Security → Code scanning, `semgrep --config=p/python --config=p/secrets app` y `trivy fs --scanners secret app`. SonarQube for IDE (columnas D y E) se comprobó el 2026-12-20 sobre el mismo código `e7bc6e4`. Sin conexión no hace análisis de flujo de datos, así que no ve las inyecciones. En Connected Mode añade la regla de secretos `secrets:S7552`, pero las incidencias de *taint* (H1, H2) las descarga del servidor, y allí ya figuran como corregidas. **H5 (clave de API) solo la detectó Gitleaks**, con la regla por defecto `generic-api-key`. H6 la detectaron SonarQube Cloud y la regla propia de Gitleaks `reportaudit-hardcoded-credential` (parte O).
 
 **Conclusión de la matriz** (Parte K): ¿alguna herramienta lo detectó todo? ¿Qué
 te dice eso sobre depender de una sola herramienta?
 
-Ninguna herramienta lo detectó todo. SonarQube Cloud fue la más completa (H1, H2, H4 y H6), pero no detectó el YAML inseguro (H3) ni la clave de API (H5). CodeQL sigue el flujo de datos entre `servicio.py` y `reporte_auditoria.py` y encontró las inyecciones (H1, H2) y el MD5, pero no el YAML. Semgrep, que busca patrones, encontró el YAML y el MD5 (H3, H4), pero no las inyecciones. Trivy no encontró ninguna credencial, y H5 solo apareció con Gitleaks. H3 solo lo detectó Semgrep y H5 solo Gitleaks: quitar cualquiera de las dos herramientas habría dejado un hallazgo sin detectar. Hace falta combinar técnicas (flujo de datos, patrones y secretos) y revisión manual.
+Ninguna herramienta lo detectó todo. SonarQube for IDE, en local, solo vio el MD5 y la contraseña SMTP (H4, H6): es una primera barrera útil, pero insuficiente. SonarQube Cloud fue la más completa (H1, H2, H4 y H6), pero no detectó el YAML inseguro (H3) ni la clave de API (H5). CodeQL sigue el flujo de datos entre `servicio.py` y `reporte_auditoria.py` y encontró las inyecciones (H1, H2) y el MD5, pero no el YAML. Semgrep, que busca patrones, encontró el YAML y el MD5 (H3, H4), pero no las inyecciones. Trivy no encontró ninguna credencial, y H5 solo apareció con Gitleaks. H3 solo lo detectó Semgrep y H5 solo Gitleaks: quitar cualquiera de las dos herramientas habría dejado un hallazgo sin detectar. Hace falta combinar técnicas (flujo de datos, patrones y secretos) y revisión manual.
 
 ---
 
