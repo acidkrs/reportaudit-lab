@@ -113,3 +113,69 @@ justificación.
 | #9 | Make SCA and secret scanning required checks on main | |
 | #10 | Publish a security policy and a private vulnerability reporting channel | |
 | #11 | Release v1.0.0 with an SBOM and signed provenance | |
+
+---
+
+## Bloque final — Publicar y demostrar (partes O–T)
+
+### O. Secretos en el historial (Gitleaks)
+
+| Escaneo | Comando | N.º de hallazgos | Commits en los que aparecen |
+|---|---|---|---|
+| Código actual con las reglas por defecto | `gitleaks dir app` | | |
+| Historial con las reglas por defecto | `gitleaks git .` | | |
+| Historial con la regla propia | `gitleaks git . -c .gitleaks.toml` | | |
+| Historial con la regla propia después de aplicar `.gitleaksignore` | `gitleaks git . -c .gitleaks.toml` | | |
+
+**Interpretación de los resultados**
+
+- ¿Por qué un secreto puede dejar de aparecer en el código actual y seguir apareciendo al escanear el historial?
+- De las medidas aplicadas en la parte M, ¿cuál impide que alguien siga usando la credencial expuesta? ¿Qué medida sería insuficiente por sí sola?
+
+### P. Comprobaciones obligatorias en `main`
+
+| Comprobación | ¿Es obligatoria para fusionar en `main`? | Resultado en el PR de prueba (`test/puerta-sca`) |
+|---|---|---|
+| SAST - SonarQube Cloud | | |
+| SAST - CodeQL | | |
+| SCA - pip-audit | | |
+| Secretos - Gitleaks | | |
+
+### Q. Divulgación coordinada (simulacro)
+
+- **Usuario de GitHub que envió el informe:**
+- **Identificador del borrador del aviso (`GHSA-…`):**
+- **Severidad y vector CVSS:**
+- **CWE:**
+- **Versiones afectadas:**
+- **Versión corregida:**
+
+### R. Verificación de la versión 1.0.0
+
+| Comprobación | Comando | Resultado observado |
+|---|---|---|
+| Huellas SHA-256 | `sha256sum -c SHA256SUMS` | |
+| Procedencia del artefacto (SLSA) | `gh attestation verify reportaudit-1.0.0.tar.gz --repo acidkrs/supply_chain` | |
+| Atestación del SBOM asociado al artefacto | `gh attestation verify reportaudit-1.0.0.tar.gz --repo acidkrs/supply_chain --predicate-type https://cyclonedx.org/bom` | |
+| Verificación de una copia alterada | `gh attestation verify alterado.tar.gz --repo acidkrs/supply_chain` | |
+
+### S. Evaluación de madurez con OpenSSF Scorecard
+
+| Comprobación | Puntuación (0–10) | ¿Qué explica esta puntuación? |
+|---|---|---|
+| Puntuación global | | |
+| | | |
+| | | |
+| | | |
+| | | |
+| | | |
+
+### T. Expediente de evidencias
+
+[Consultar el expediente de evidencias](cra/expediente-evidencias.md).
+
+**Comparación con la respuesta B5 de la Práctica 2**
+
+- ¿Qué evidencia mencionaste en B5 que ahora puedes respaldar con un archivo, un informe o un enlace del repositorio?
+- ¿Qué evidencia sigue pendiente?
+
