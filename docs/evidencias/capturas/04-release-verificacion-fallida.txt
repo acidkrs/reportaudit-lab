@@ -1,0 +1,14 @@
+alopez@reportaudit-lab (WSL2 Ubuntu 22.04) — 2026-12-20 18:17 CET
+
+$ cp reportaudit-1.0.1.tar.gz alterado.tar.gz && echo "alteracion" >> alterado.tar.gz
+
+$ sha256sum reportaudit-1.0.1.tar.gz alterado.tar.gz
+854c7288b282ced6e15b7ed2a29cca15d3e5085166acbcb466795c61bbd743b9  reportaudit-1.0.1.tar.gz
+b93f6f42f360ad506d6aa677d2e04c777d78d286ad0a99cacb2b5986d061003c  alterado.tar.gz
+
+$ gh attestation verify alterado.tar.gz --repo acidkrs/supply_chain
+Loaded digest sha256:b93f6f42f360ad506d6aa677d2e04c777d78d286ad0a99cacb2b5986d061003c for file://alterado.tar.gz
+✗ Loading attestations from GitHub API failed
+
+Error: HTTP 404: Not Found (https://api.github.com/repositories/1496673099/attestations/sha256:b93f6f42f360ad506d6aa677d2e04c777d78d286ad0a99cacb2b5986d061003c?per_page=30&predicate_type=https%3A%2F%2Fslsa.dev%2Fprovenance%2Fv1)
+exit code: 1
