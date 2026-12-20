@@ -1,5 +1,5 @@
 # Pipeline de la cadena de suministro segura de ReportAudit.
-# Se ejecuta en cada Pull Request hacia main y en cada push a main.
+# Se ejecuta en cada pull request hacia main y en cada push a main.
 name: Cadena de suministro segura
 
 on:
@@ -9,7 +9,7 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# Mínimo privilegio: por defecto, los jobs solo pueden LEER el repositorio.
+# Por defecto, los jobs solo pueden leer el repositorio.
 permissions:
   contents: read
 
@@ -17,24 +17,49 @@ jobs:
   sonarqube-cloud:
     name: SAST - SonarQube Cloud
     runs-on: ubuntu-latest
+
     steps:
       - name: Descargar el código con todo su historial
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
+      - name: Configurar Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Instalar las dependencias de la aplicación y de los tests
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip install pytest pytest-cov
+
+      - name: Ejecutar los tests y generar el informe de cobertura
+        run: |
+          python -m pytest \
+            --cov=app \
+            --cov-branch \
+            --cov-report=term-missing \
+            --cov-report=xml:coverage.xml
+
+          test -s coverage.xml
+
       - name: Analizar con SonarQube Cloud
         uses: SonarSource/sonarqube-scan-action@v7
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: -Dsonar.python.coverage.reportPaths=coverage.xml
 
   codeql:
     name: SAST - CodeQL
     runs-on: ubuntu-latest
+
     permissions:
       contents: read
       security-events: write
       actions: read
+
     steps:
       - name: Descargar el código
         uses: actions/checkout@v6
