@@ -3,8 +3,8 @@
 Servicio interno (Python + Flask) que consulta reportes de auditoría de clientes,
 los convierte a PDF y notifica al cliente. Es el repositorio de trabajo de:
 
-- **Laboratorio 1** — Cadena de suministro segura: SAST, SCA y SBOM desde cero.
-- **Laboratorio 2** — Revisión estructural: SOLID, patrones de diseño y métricas de flujo.
+- **Laboratorio 1** — Cadena de suministro segura: SAST, SCA y SBOM desde cero
+- **Laboratorio 2** — Revisión estructural: SOLID, patrones de diseño y métricas de flujo
 
 > Este código contiene problemas de seguridad **sembrados a propósito** con fines
 > docentes. No lo despliegues en ningún servidor accesible por otras personas.
